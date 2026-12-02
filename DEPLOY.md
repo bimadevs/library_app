@@ -8,7 +8,7 @@ Panduan ini untuk pemasangan baru di VPS Linux AMD64 dengan domain HTTPS. GitHub
 - Pasang Docker Engine dan plugin Docker Compose. Dari terminal server, pastikan `docker version` menampilkan bagian Server dan `docker compose version` menampilkan versi. [Panduan resmi Docker](https://docs.docker.com/engine/install/)
 - Pastikan `git` dan `openssl` tersedia. Arahkan DNS domain perpustakaan ke IP server. Reverse proxy di server akan menangani HTTPS dan menerima koneksi dari port 80 serta 443.
 
-Port aplikasi 8080 hanya terikat ke localhost server. MySQL terhubung ke aplikasi melalui jaringan internal Compose.
+Port host 21754 hanya terikat ke localhost server. MySQL terhubung ke aplikasi melalui jaringan internal Compose.
 
 ## 2. Ambil konfigurasi dan buat rahasia
 
@@ -27,7 +27,7 @@ Ganti `https://perpustakaan.example.com` dengan domain Anda pada blok berikut, l
   set -C
   cat > .env.production <<EOF_ENV
 APP_URL=https://perpustakaan.example.com
-APP_PORT=8080
+APP_PORT=21754
 APP_IMAGE=ghcr.io/bimadevs/library_app:release
 APP_KEY=base64:$(openssl rand -base64 32)
 DB_PASSWORD=$(openssl rand -hex 24)
@@ -39,6 +39,14 @@ EOF_ENV
 Simpan salinan `.env.production` di tempat yang aksesnya dibatasi. Pertahankan `APP_KEY` dan kedua kata sandi MySQL pada pembaruan rutin. Compose memakai kredensial MySQL saat menginisialisasi volume kosong.
 
 ## 3. Tarik image dan jalankan aplikasi
+
+Sebelum instalasi pertama, periksa apakah port 21754 sudah digunakan di server.
+
+```bash
+ss -H -ltn 'sport = :21754'
+```
+
+Jika muncul baris hasil, pilih port kosong dan ubah `APP_PORT` di `.env.production`. Untuk instalasi lama yang ingin pindah ke port baru, ubah `APP_PORT` menjadi 21754 setelah memeriksa ketersediaannya, lalu jalankan langkah berikut dan sesuaikan alamat upstream reverse proxy.
 
 ```bash
 docker compose --env-file .env.production pull
@@ -58,7 +66,7 @@ Ulangi perintah tersebut untuk petugas berikutnya. Semua akun petugas memiliki a
 
 ## 4. Sambungkan HTTPS
 
-Arahkan reverse proxy yang berjalan langsung di host ke `http://127.0.0.1:8080`. Jika 8080 sudah dipakai, pilih port lain melalui `APP_PORT`, jalankan kembali `docker compose --env-file .env.production up -d --wait`, dan sesuaikan alamat upstream.
+Arahkan reverse proxy yang berjalan langsung di host ke `http://127.0.0.1:21754`. Gunakan nilai `APP_PORT` sebagai port upstream jika Anda memilih port lain.
 
 ### Caddy
 
@@ -66,7 +74,7 @@ Tambahkan blok ini ke konfigurasi Caddy, ganti domainnya, lalu muat ulang layana
 
 ```caddyfile
 perpustakaan.example.com {
-    reverse_proxy 127.0.0.1:8080
+    reverse_proxy 127.0.0.1:21754
 }
 ```
 
@@ -85,7 +93,7 @@ Di dalam blok `server` HTTPS domain yang sudah memiliki sertifikat, tambahkan ko
 client_max_body_size 64m;
 
 location / {
-    proxy_pass http://127.0.0.1:8080;
+    proxy_pass http://127.0.0.1:21754;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header X-Forwarded-For $remote_addr;
@@ -165,7 +173,7 @@ Uji kesehatan, login, data, dan unggahan lewat domain HTTPS yang diarahkan ke po
 
 | Gejala | Pemeriksaan |
 | --- | --- |
-| Proxy menampilkan 502 | Cocokkan port upstream dengan `APP_PORT`. Jalankan `curl -f http://127.0.0.1:8080/up` dari server. |
+| Proxy menampilkan 502 | Cocokkan port upstream dengan `APP_PORT`. Jalankan `curl -f http://127.0.0.1:21754/up` dari server. |
 | Aplikasi gagal start | Baca log `app` dan `mysql`. Periksa `APP_KEY`, kredensial MySQL, dan ruang disk. |
 | Halaman masuk berulang atau aset terbuka lewat HTTP | Pastikan `APP_URL` diawali `https://` dan proxy meneruskan `Host` serta `X-Forwarded-Proto`. |
 | `docker compose pull` gagal dengan `unauthorized` | Periksa nama dan tag image di GitHub Packages. Paket yang baru diterbitkan perlu diatur ke visibilitas publik untuk pull anonim. |
