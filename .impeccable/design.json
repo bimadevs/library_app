@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T18:07:43+00:00",
+  "title": "Perpustakaan SMK Mudita Singkawang",
+  "extensions": {
+    "colorMeta": {
+      "pine": {
+        "role": "primary",
+        "displayName": "Hijau hutan",
+        "tonalRamp": [
+          "#102a21",
+          "#14382b",
+          "#1a4737",
+          "#245e49",
+          "#297558",
+          "#3b8263",
+          "#94c1a7",
+          "#eef6f0"
+        ]
+      },
+      "pine-raised": {
+        "role": "primary",
+        "displayName": "Hijau navigasi aktif",
+        "tonalRamp": [
+          "#102a21",
+          "#14382b",
+          "#1a4737",
+          "#245e49",
+          "#297558",
+          "#3b8263",
+          "#94c1a7",
+          "#eef6f0"
+        ]
+      },
+      "pine-text": {
+        "role": "neutral",
+        "displayName": "Teks navigasi",
+        "tonalRamp": [
+          "#102018",
+          "#172a22",
+          "#263e32",
+          "#52665b",
+          "#738379",
+          "#c7d2c9",
+          "#dde5dd",
+          "#f4f6f2"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Hijau tindakan",
+        "tonalRamp": [
+          "#102a21",
+          "#14382b",
+          "#1a4737",
+          "#245e49",
+          "#297558",
+          "#3b8263",
+          "#94c1a7",
+          "#eef6f0"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Hijau tindakan pekat",
+        "tonalRamp": [
+          "#102a21",
+          "#14382b",
+          "#1a4737",
+          "#245e49",
+          "#297558",
+          "#3b8263",
+          "#94c1a7",
+          "#eef6f0"
+        ]
+      },
+      "primary-soft": {
+        "role": "primary",
+        "displayName": "Hijau lembut",
+        "tonalRamp": [
+          "#102a21",
+          "#14382b",
+          "#1a4737",
+          "#245e49",
+          "#297558",
+          "#3b8263",
+          "#94c1a7",
+          "#eef6f0"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Hijau fokus",
+        "tonalRamp": [
+          "#102a21",
+          "#14382b",
+          "#1a4737",
+          "#245e49",
+          "#297558",
+          "#3b8263",
+          "#94c1a7",
+          "#eef6f0"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Kuning sampul",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#f59e0b",
+          "#f4d379",
+          "#fffbeb"
+        ]
+      },
+      "gold-hover": {
+        "role": "secondary",
+        "displayName": "Kuning sampul terang",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#f59e0b",
+          "#f4d379",
+          "#fffbeb"
+        ]
+      },
+      "gold-ink": {
+        "role": "neutral",
+        "displayName": "Tinta di atas kuning",
+        "tonalRamp": [
+          "#102a21",
+          "#14382b",
+          "#1a4737",
+          "#245e49",
+          "#297558",
+          "#3b8263",
+          "#94c1a7",
+          "#eef6f0"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Kertas hijau lembut",
+        "tonalRamp": [
+          "#102018",
+          "#172a22",
+          "#263e32",
+          "#52665b",
+          "#738379",
+          "#c7d2c9",
+          "#dde5dd",
+          "#f4f6f2"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Putih panel",
+        "tonalRamp": [
+          "#102018",
+          "#172a22",
+          "#263e32",
+          "#52665b",
+          "#738379",
+          "#c7d2c9",
+          "#dde5dd",
+          "#f4f6f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta hijau tua",
+        "tonalRamp": [
+          "#102018",
+          "#172a22",
+          "#263e32",
+          "#52665b",
+          "#738379",
+          "#c7d2c9",
+          "#dde5dd",
+          "#f4f6f2"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Tinta redup",
+        "tonalRamp": [
+          "#102018",
+          "#172a22",
+          "#263e32",
+          "#52665b",
+          "#738379",
+          "#c7d2c9",
+          "#dde5dd",
+          "#f4f6f2"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Garis panel",
+        "tonalRamp": [
+          "#102018",
+          "#172a22",
+          "#263e32",
+          "#52665b",
+          "#738379",
+          "#c7d2c9",
+          "#dde5dd",
+          "#f4f6f2"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Garis bidang",
+        "tonalRamp": [
+          "#102018",
+          "#172a22",
+          "#263e32",
+          "#52665b",
+          "#738379",
+          "#c7d2c9",
+          "#dde5dd",
+          "#f4f6f2"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Mawar galat",
+        "tonalRamp": [
+          "#4c0519",
+          "#881337",
+          "#9f1239",
+          "#be123c",
+          "#e11d48",
+          "#fb7185",
+          "#fda4af",
+          "#fff1f2"
+        ]
+      },
+      "error-ink": {
+        "role": "tertiary",
+        "displayName": "Tinta bahaya",
+        "tonalRamp": [
+          "#4c0519",
+          "#881337",
+          "#9f1239",
+          "#be123c",
+          "#e11d48",
+          "#fb7185",
+          "#fda4af",
+          "#fff1f2"
+        ]
+      },
+      "warning-ink": {
+        "role": "tertiary",
+        "displayName": "Tinta peringatan",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#f59e0b",
+          "#f4d379",
+          "#fffbeb"
+        ]
+      },
+      "success-ink": {
+        "role": "tertiary",
+        "displayName": "Tinta keberhasilan",
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#059669",
+          "#34d399",
+          "#6ee7b7",
+          "#ecfdf5"
+        ]
+      },
+      "info-ink": {
+        "role": "tertiary",
+        "displayName": "Tinta informasi",
+        "tonalRamp": [
+          "#172554",
+          "#1e3a8a",
+          "#1e40af",
+          "#1d4ed8",
+          "#2563eb",
+          "#60a5fa",
+          "#93c5fd",
+          "#eff6ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Judul utama panel",
+        "purpose": "Judul panel layanan dan layar pemindaian."
+      },
+      "headline": {
+        "displayName": "Judul halaman",
+        "purpose": "Judul halaman ruang petugas."
+      },
+      "title": {
+        "displayName": "Judul panel",
+        "purpose": "Judul panel data pada dashboard."
+      },
+      "body": {
+        "displayName": "Teks isi",
+        "purpose": "Tabel dan teks pendukung."
+      },
+      "label": {
+        "displayName": "Kepala tabel",
+        "purpose": "Label kolom dalam huruf kapital."
+      },
+      "button": {
+        "displayName": "Label tombol",
+        "purpose": "Teks tindakan."
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft",
+        "value": "0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02)",
+        "purpose": "Bayangan lembut yang tersedia di tema."
+      },
+      {
+        "name": "status-button",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Bayangan tipis pada beberapa tombol status."
+      }
+    ],
+    "motion": [
+      {
+        "name": "desk-enter",
+        "value": "320ms cubic-bezier(.22, 1, .36, 1)",
+        "purpose": "Judul dan tindakan masuk dengan perpindahan 5 px pada panel layanan dan panel visual akun."
+      },
+      {
+        "name": "workspace-sidebar",
+        "value": "180ms ease",
+        "purpose": "Peralihan posisi sidebar saat menu seluler dibuka."
+      },
+      {
+        "name": "navigation-color",
+        "value": "150ms",
+        "purpose": "Peralihan warna pada tautan navigasi."
+      },
+      {
+        "name": "reduced-motion",
+        "value": ".01ms",
+        "purpose": "Durasi animasi dan transisi saat pengguna memilih gerakan minimal."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "dashboard-overview",
+        "value": "1170px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Tombol utama",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Aksi utama pada formulir berlatar terang.",
+      "html": "<button type=\"button\" class=\"ds-button\">Masuk</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:8px;font:600 14px/20px Onest,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms,color 150ms;background:#245e49;color:#fff;}.ds-button:hover:not(:disabled){background:#1a4737}.ds-button:focus-visible{outline:2px solid #297558;outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{opacity:.6;cursor:not-allowed}.ds-button svg{flex:none;width:19.2px;height:19.2px}"
+    },
+    {
+      "name": "Tombol sekunder",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Aksi pendamping pada formulir berlatar terang.",
+      "html": "<button type=\"button\" class=\"ds-button\">Batal</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:8px;font:600 14px/20px Onest,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms,color 150ms;background:var(--surface,#fff);color:#263e32;border-color:#c7d2c9;}.ds-button:hover:not(:disabled){background:var(--canvas,#f4f6f2)}.ds-button:focus-visible{outline:2px solid #297558;outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{opacity:.6;cursor:not-allowed}.ds-button svg{flex:none;width:19.2px;height:19.2px}"
+    },
+    {
+      "name": "Tombol kuning",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "Aksi utama pada panel layanan.",
+      "html": "<div class=\"ds-dark\"><button type=\"button\" class=\"ds-button\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h15m-5-5 5 5-5 5M4 12v6a2 2 0 0 0 2 2h13\"/></svg>Catat peminjaman</button></div>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:8px;font:600 14px/20px Onest,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms,color 150ms;background:var(--gold,#f4d379);color:#1c3326;}.ds-button:hover:not(:disabled){background:#ffe4a4}.ds-dark{background:var(--pine,#142e25);padding:16px;border-radius:16px;}.ds-button:focus-visible{outline:2px solid var(--gold,#f4d379);outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{opacity:.6;cursor:not-allowed}.ds-button svg{flex:none;width:19.2px;height:19.2px}"
+    },
+    {
+      "name": "Tombol pada permukaan gelap",
+      "kind": "button",
+      "refersTo": "button-on-dark",
+      "description": "Aksi pengembalian pada panel layanan.",
+      "html": "<div class=\"ds-dark\"><button type=\"button\" class=\"ds-button\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 7H5m5-5L5 7l5 5m10 0v6a2 2 0 0 1-2 2H5\"/></svg>Catat pengembalian</button></div>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:8px;font:600 14px/20px Onest,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms,color 150ms;background:var(--pine,#142e25);color:var(--surface,#fff);border-color:#c7d8cd8c;}.ds-button:hover:not(:disabled){background:var(--pine-raised,#244538)}.ds-dark{background:var(--pine,#142e25);padding:16px;border-radius:16px;}.ds-button:focus-visible{outline:2px solid var(--gold,#f4d379);outline-offset:3px}.ds-button:active:not(:disabled){transform:translateY(1px)}.ds-button:disabled{opacity:.6;cursor:not-allowed}.ds-button svg{flex:none;width:19.2px;height:19.2px}"
+    },
+    {
+      "name": "Bidang masukan",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Bidang berlabel dengan batas tegas dan fokus hijau.",
+      "html": "<label class=\"ds-field\"><span>Alamat email</span><input type=\"email\" autocomplete=\"email\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;color:#3a5045;font:500 14px/20px Onest,system-ui,sans-serif}.ds-field input{box-sizing:border-box;background:var(--surface,#fff);color:var(--ink,#172a22);font:400 16px/24px Onest,system-ui,sans-serif;border:1px solid #7e8f83;border-radius:8px;min-height:44px;padding:10px 12px;transition:box-shadow 200ms}.ds-field input:focus{border-color:#297558;box-shadow:0 0 0 1px #29755833}.ds-field input:focus-visible{outline:2px solid #297558;outline-offset:3px}"
+    },
+    {
+      "name": "Navigasi ruang petugas",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Tautan berikon dengan latar hijau dan penanda kuning untuk halaman aktif.",
+      "html": "<nav aria-label=\"Meja layanan\" class=\"ds-nav\"><span>Meja layanan</span><a class=\"ds-active\" href=\"#ringkasan\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z\"/></svg>Ringkasan</a><a href=\"#peminjaman\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h15m-5-5 5 5-5 5M4 12v6a2 2 0 0 0 2 2h13\"/></svg>Peminjaman</a><a href=\"#pengembalian\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 7H5m5-5L5 7l5 5m10 0v6a2 2 0 0 1-2 2H5\"/></svg>Pengembalian</a></nav>",
+      "css": ".ds-nav{background:var(--pine,#142e25);color:var(--pine-text,#c7d8cd);padding:12px;border-radius:8px;font-family:Onest,system-ui,sans-serif}.ds-nav span{display:block;margin:0 11px 5px;color:#a9c3b3;font-size:.73rem;font-weight:600;letter-spacing:.035em}.ds-nav a{display:flex;align-items:center;gap:11px;box-sizing:border-box;min-height:44px;padding:7px 11px;border-radius:8px;color:inherit;font-size:.85rem;font-weight:570;text-decoration:none;transition:background-color 150ms,color 150ms}.ds-nav a:hover,.ds-nav a.ds-active{color:#fff;background:var(--pine-raised,#244538)}.ds-nav a:focus-visible{outline:2px solid var(--gold,#f4d379);outline-offset:3px}.ds-nav svg{width:19.2px;height:19.2px}.ds-nav .ds-active svg{color:var(--gold,#f4d379)}"
+    },
+    {
+      "name": "Lencana ringkasan",
+      "kind": "chip",
+      "refersTo": "badge-primary",
+      "description": "Lencana hijau untuk tahun dan angka ringkasan.",
+      "html": "<span class=\"ds-badge\">2026</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;border-radius:9999px;padding:2px 10px;background:#eef6f0;color:#245e49;box-shadow:inset 0 0 0 1px #29755833;font:500 12px/16px Onest,system-ui,sans-serif}"
+    },
+    {
+      "name": "Panel tindak lanjut",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Panel putih untuk tindak lanjut yang perlu diperiksa petugas.",
+      "html": "<section class=\"ds-card\"><h2>Denda belum lunas</h2><p>Tidak ada denda yang perlu ditagih.</p><a href=\"#laporan-denda\">Lihat laporan denda →</a></section>",
+      "css": ".ds-card{padding:16px;border:1px solid var(--line,#dde5dd);border-radius:var(--radius,16px);background:var(--surface,#fff);color:var(--ink,#172a22);font-family:Onest,system-ui,sans-serif}.ds-card h2{margin:0;font-size:1.04rem;font-weight:730;letter-spacing:-.015em;line-height:1.3}.ds-card p{margin:0;color:var(--muted,#52665b);padding:13px 0;font-size:.85rem}.ds-card a{display:inline-flex;align-items:center;min-height:44px;color:#245e49;font-size:.8rem;font-weight:670;text-decoration:none}.ds-card a:hover{text-decoration:underline;text-underline-offset:.2em}.ds-card a:focus-visible{outline:2px solid #297558;outline-offset:3px}@media(min-width:640px){.ds-card{padding:24px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Meja layanan perpustakaan",
+    "overview": "Ruang kerja petugas mengambil warna dari logo sekolah dan bahan yang akrab di perpustakaan. Hijau tua membingkai ruang kerja, panel putih memudahkan petugas membaca data, dan kuning sampul buku menandai tindakan yang perlu segera terlihat.\n\nKomponen cukup rapat untuk pekerjaan berulang. Judul, label, dan ikon garis membantu petugas berpindah antara pencatatan transaksi dan pemantauan koleksi. Ilustrasi terbit pada area pengenal yang punya ruang untuk gambar dan teks, seperti panel layanan dan halaman akun.",
+    "keyCharacteristics": [
+      "Navigasi hijau tua dengan ikon garis dan aksen kuning pada halaman aktif.",
+      "Panel data putih dengan garis pemisah tipis.",
+      "Label tindakan dalam Bahasa Indonesia dan fokus yang terlihat saat memakai papan ketik."
+    ],
+    "dos": [
+      "Utamakan akses ke Peminjaman dan Pengembalian sebelum data pemantauan pada dashboard.",
+      "Gunakan label tindakan dalam Bahasa Indonesia dan pertahankan fokus papan ketik yang terlihat.",
+      "Gunakan teks bersama warna untuk menyatakan status.",
+      "Gunakan logo dari pengaturan sekolah bila tersedia dan pertahankan proporsinya."
+    ]
+  }
+}
