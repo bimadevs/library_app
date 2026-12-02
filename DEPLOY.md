@@ -50,13 +50,13 @@ Jika muncul baris hasil, pilih port kosong dan ubah `APP_PORT` di `.env.producti
 
 ```bash
 docker compose --env-file .env.production pull
-docker compose --env-file .env.production up -d --wait --wait-timeout 180
+docker compose --env-file .env.production up -d --wait --wait-timeout 300
 docker compose --env-file .env.production ps
 ```
 
 Pengunduhan pertama dapat memakan beberapa menit. MySQL menginisialisasi database, lalu kontainer aplikasi menjalankan migrasi. Kedua layanan akan berstatus `healthy` saat siap.
 
-Buat akun petugas pertama. Terminal meminta nama, alamat email, dan kata sandi minimal 12 karakter sebanyak dua kali. Karakter kata sandi disembunyikan saat diketik.
+Buat akun petugas pertama. Terminal meminta nama, alamat email, dan kata sandi minimal 6 karakter sebanyak dua kali. Karakter kata sandi disembunyikan saat diketik.
 
 ```bash
 docker compose --env-file .env.production exec app php artisan library:create-staff
@@ -113,7 +113,7 @@ Cadangkan data terlebih dahulu. Jalankan perintah berikut dari folder aplikasi d
 
 ```bash
 docker compose --env-file .env.production pull
-docker compose --env-file .env.production up -d --wait --wait-timeout 180
+docker compose --env-file .env.production up -d --wait --wait-timeout 300
 docker compose --env-file .env.production ps
 ```
 
@@ -155,7 +155,7 @@ nano .env.restore
 Jalankan langkah berikut dengan nama proyek `mudita-restore` agar Compose membuat volume terpisah.
 
 ```bash
-docker compose -p mudita-restore --env-file .env.restore up -d --wait mysql
+docker compose -p mudita-restore --env-file .env.restore up -d --wait --wait-timeout 300 mysql
 
 docker compose -p mudita-restore --env-file .env.restore exec -T mysql sh -c \
   'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"' \
@@ -164,7 +164,7 @@ docker compose -p mudita-restore --env-file .env.restore exec -T mysql sh -c \
 docker compose -p mudita-restore --env-file .env.restore run --rm --no-deps -T \
   --entrypoint tar app -xzf - -C /app/storage/app < "$backup_dir/unggahan.tar.gz"
 
-docker compose -p mudita-restore --env-file .env.restore up -d --wait --wait-timeout 180
+docker compose -p mudita-restore --env-file .env.restore up -d --wait --wait-timeout 300
 ```
 
 Uji kesehatan, login, data, dan unggahan lewat domain HTTPS yang diarahkan ke port pemulihan sebelum mengalihkan lalu lintas produksi.
@@ -174,6 +174,7 @@ Uji kesehatan, login, data, dan unggahan lewat domain HTTPS yang diarahkan ke po
 | Gejala | Pemeriksaan |
 | --- | --- |
 | Proxy menampilkan 502 | Cocokkan port upstream dengan `APP_PORT`. Jalankan `curl -f http://127.0.0.1:21754/up` dari server. |
+| MySQL sempat `unhealthy` saat instalasi pertama | Pantau log MySQL. Jika MySQL sudah siap menerima koneksi di port 3306 dan statusnya `healthy`, jalankan kembali perintah `up` dari langkah 3 untuk memulai aplikasi. |
 | Aplikasi gagal start | Baca log `app` dan `mysql`. Periksa `APP_KEY`, kredensial MySQL, dan ruang disk. |
 | Halaman masuk berulang atau aset terbuka lewat HTTP | Pastikan `APP_URL` diawali `https://` dan proxy meneruskan `Host` serta `X-Forwarded-Proto`. |
 | `docker compose pull` gagal dengan `unauthorized` | Periksa nama dan tag image di GitHub Packages. Paket yang baru diterbitkan perlu diatur ke visibilitas publik untuk pull anonim. |
