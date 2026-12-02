@@ -16,6 +16,13 @@ class LibrarySetting extends Model
         'school_logo',
     ];
 
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->school_name && $this->school_name !== 'Perpustakaan Sekolah'
+            ? $this->school_name
+            : 'SMK Mudita Singkawang';
+    }
+
     public function getLogoUrlAttribute(): ?string
     {
         if ($this->school_logo && Storage::disk('public')->exists($this->school_logo)) {

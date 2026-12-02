@@ -1,126 +1,71 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+<html lang="id" data-type="software">
+<head>
+    @include('layouts.head')
+    <title>{{ $attributes->get('title', 'Perpustakaan') }} · SMK Mudita</title>
+    @livewireStyles
+</head>
+<body class="workspace antialiased"
+    x-data="{ sidebarOpen: false }"
+    :class="{ 'workspace-collapsed': $store.sidebar.collapsed, 'workspace-menu-open': sidebarOpen }"
+    @keydown.escape.window="if (sidebarOpen) sidebarOpen = false"
+    @resize.window="if (window.innerWidth >= 1024) sidebarOpen = false">
+    <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
-        <title>{{ $title ?? config('app.name', 'Perpustakaan') }}</title>
+    @include('layouts.sidebar')
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <div class="workspace-overlay lg:hidden" x-cloak x-show="sidebarOpen" @click="sidebarOpen = false" aria-hidden="true"></div>
 
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-        
-        <!-- Livewire Styles -->
-        @livewireStyles
-    </head>
-    <body class="font-sans antialiased bg-slate-100" x-data="{ sidebarOpen: true }">
-        <div class="min-h-screen">
-            <!-- Sidebar -->
-            @include('layouts.sidebar')
+    <div class="workspace-main" :inert="sidebarOpen">
+        <header class="workspace-topbar">
+            <div class="workspace-topbar-inner">
+                <div class="flex min-w-0 items-center gap-3">
+                    <button type="button" class="icon-button lg:hidden" @click="sidebarOpen = true"
+                        :aria-expanded="sidebarOpen" aria-controls="workspace-sidebar" aria-label="Buka navigasi">
+                        <x-workspace-icon name="menu" />
+                    </button>
+                    <span class="truncate text-sm font-semibold text-slate-700">Perpustakaan <span class="text-slate-400 mx-1">/</span> <span class="text-slate-600">Ruang petugas</span></span>
+                </div>
 
-            <!-- Sidebar Overlay (Mobile) -->
-            <div x-show="sidebarOpen" 
-                 x-transition:enter="transition-opacity ease-linear duration-300"
-                 x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-100"
-                 x-transition:leave="transition-opacity ease-linear duration-300"
-                 x-transition:leave-start="opacity-100"
-                 x-transition:leave-end="opacity-0"
-                 @click="sidebarOpen = false"
-                 class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden">
+                <x-dropdown align="right" width="48">
+                    <x-slot name="trigger">
+                        <button type="button" class="workspace-account" aria-label="Menu akun"
+                            :aria-expanded="open">
+                            <span class="workspace-avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name ?? 'P', 0, 1)) }}</span>
+                            <span class="hidden max-w-36 truncate sm:inline">{{ auth()->user()->name ?? 'Petugas' }}</span>
+                            <x-workspace-icon name="down" class="size-4" />
+                        </button>
+                    </x-slot>
+
+                    <x-slot name="content">
+                        <x-dropdown-link :href="route('profile.edit')" wire:navigate>Profil saya</x-dropdown-link>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="block w-full px-4 py-3 text-left text-sm font-medium text-rose-700 hover:bg-rose-50">Keluar</button>
+                        </form>
+                    </x-slot>
+                </x-dropdown>
             </div>
+        </header>
 
-            <!-- Main Content -->
-            <div class="transition-all duration-300 lg:ml-64" 
-                 :class="{ 
-                     'ml-0': !sidebarOpen, 
-                     'lg:ml-20': $store.sidebar.collapsed,
-                     'lg:ml-64': !$store.sidebar.collapsed
-                 }">
-                <!-- Top Navigation -->
-                <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-20">
-                    <div class="flex items-center justify-between px-6 py-4">
-                        <div class="flex items-center gap-4">
-                            <!-- Toggle Sidebar Button -->
-                            <button @click="sidebarOpen = !sidebarOpen" class="p-2 rounded-lg hover:bg-slate-100 lg:hidden">
-                                <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                                </svg>
-                            </button>
-                            
-                            <!-- Page Title -->
-                            @isset($header)
-                                <h2 class="text-xl font-semibold text-slate-800">
-                                    {{ $header }}
-                                </h2>
-                            @endisset
-                        </div>
+        <main class="workspace-content" id="main-content" tabindex="-1">
+            @isset($header)
+                <div class="workspace-heading">{{ $header }}</div>
+            @endisset
 
-                        <!-- User Menu -->
-                        <div class="flex items-center gap-4">
-                            <x-dropdown align="right" width="48">
-                                <x-slot name="trigger">
-                                    <button class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors">
-                                        <div class="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center">
-                                            <span class="text-white text-sm font-medium">
-                                                {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
-                                            </span>
-                                        </div>
-                                        <span class="text-sm font-medium text-slate-700 hidden sm:block">
-                                            {{ Auth::user()->name ?? 'User' }}
-                                        </span>
-                                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                                        </svg>
-                                    </button>
-                                </x-slot>
+            @if (session('success'))
+                <div class="alert alert-success" role="status">{{ session('success') }}</div>
+            @endif
 
-                                <x-slot name="content">
-                                    <x-dropdown-link :href="route('profile.edit')">
-                                        {{ __('Profile') }}
-                                    </x-dropdown-link>
+            @if (session('error'))
+                <div class="alert alert-error" role="alert">{{ session('error') }}</div>
+            @endif
 
-                                    <form method="POST" action="{{ route('logout') }}">
-                                        @csrf
-                                        <x-dropdown-link :href="route('logout')"
-                                                onclick="event.preventDefault();
-                                                            this.closest('form').submit();">
-                                            {{ __('Log Out') }}
-                                        </x-dropdown-link>
-                                    </form>
-                                </x-slot>
-                            </x-dropdown>
-                        </div>
-                    </div>
-                </header>
+            {{ $slot }}
+        </main>
+    </div>
 
-                <!-- Page Content -->
-                <main class="p-6">
-                    <!-- Flash Messages -->
-                    @if (session('success'))
-                        <div class="alert alert-success mb-6">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
-                    @if (session('error'))
-                        <div class="alert alert-error mb-6">
-                            {{ session('error') }}
-                        </div>
-                    @endif
-
-                    {{ $slot }}
-                </main>
-            </div>
-        </div>
-
-        <!-- Livewire Scripts -->
-        @livewireScripts
-        
-        @stack('scripts')
-    </body>
+    @livewireScripts
+    @stack('scripts')
+</body>
 </html>

@@ -75,8 +75,28 @@ class BookControllerTest extends TestCase
         $response->assertRedirect(route('books.index'));
         $this->assertDatabaseHas('books', ['code' => 'B001', 'title' => 'Test Book']);
 
-        $book = Book::where('code', 'B001')->first();
-        Storage::disk('public')->assertExists($book->cover_image);
+        $this->assertDatabaseHas('books', ['code' => 'B001', 'cover_image' => null]);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_saved_cover_is_not_shown_in_book_pages()
+    {
+        Storage::fake('public');
+        $path = 'books/covers/legacy.jpg';
+        Storage::disk('public')->put($path, 'legacy cover');
+        $book = Book::factory()->create(['is_textbook' => true]);
+        $book->forceFill(['cover_image' => $path])->save();
+
+        $this->actingAs($this->user)->get(route('books.index'))
+            ->assertOk()->assertSee($book->title)->assertDontSee($path, false);
+        $this->get(route('books.show', $book))
+            ->assertOk()->assertSee('Buku paket')->assertDontSee($path, false);
+        $this->get(route('books.edit', $book))
+            ->assertOk()->assertDontSee('name="cover_image"', false)->assertDontSee($path, false);
+        $this->get(route('books.create'))
+            ->assertOk()->assertDontSee('name="cover_image"', false);
+
+        Storage::disk('public')->assertExists($path);
     }
 
     public function test_store_book_validation_fails()

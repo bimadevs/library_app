@@ -1,18 +1,13 @@
-<div class="card h-full">
-    <div class="card-header">
-        <span>Denda Belum Lunas</span>
-        <span class="badge badge-danger">{{ $count }}</span>
+<div class="card min-w-0">
+    <div class="flex items-center justify-between gap-3">
+        <h3 class="dashboard-panel-title">Denda belum lunas</h3>
+        <span class="badge {{ $count ? 'badge-warning' : 'badge-primary' }}">{{ $count }}</span>
     </div>
-    
+
     @if($fines->isEmpty())
-        <div class="text-center py-8 text-slate-400">
-            <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <p>Tidak ada denda yang belum lunas</p>
-        </div>
+        <p class="dashboard-empty"><x-workspace-icon name="report" /> Tidak ada denda yang perlu ditagih.</p>
     @else
-        <div class="data-table-container">
+        <div class="data-table-container mt-4" tabindex="0" aria-label="Denda belum lunas">
             <table class="data-table">
                 <thead>
                     <tr>
@@ -51,4 +46,7 @@
             </div>
         </div>
     @endif
+    <a href="{{ route('reports.fines') }}" wire:navigate class="dashboard-report-link">
+        Lihat laporan denda <x-workspace-icon name="arrow" />
+    </a>
 </div>

@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Profil siswa">
     <x-slot name="header">
         <div class="flex items-center gap-2 text-sm text-slate-500">
             <a href="{{ route('students.index') }}" class="hover:text-indigo-600 transition-colors">Daftar Siswa</a>
@@ -9,11 +9,11 @@
         </div>
     </x-slot>
 
-    <div class="max-w-7xl mx-auto pb-12 px-4 sm:px-6 lg:px-8 py-8" x-data="{ activeTab: 'details' }">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div class="pb-6" x-data="{ activeTab: 'details' }">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             
             <!-- Left Column: Photo & Quick Info -->
-            <div class="lg:col-span-4 xl:col-span-3 space-y-6 lg:sticky lg:top-8">
+            <div class="lg:col-span-4 xl:col-span-3 space-y-6 lg:sticky lg:top-20">
                 <!-- Profile Card -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center text-center relative overflow-hidden">
                     <div class="absolute inset-0 bg-gradient-to-b from-indigo-50/50 to-transparent h-32 z-0"></div>
@@ -23,7 +23,7 @@
                     </div>
                     
                     <div class="relative z-10">
-                        <h2 class="text-xl font-bold text-slate-900 mb-1">{{ $student->name }}</h2>
+                        <h1 class="text-xl font-bold text-slate-900 mb-1 break-words">{{ $student->name }}</h1>
                         <p class="text-slate-500 font-mono text-sm mb-4">{{ $student->nis }}</p>
 
                         <div class="w-full flex justify-center mb-6">
@@ -45,14 +45,8 @@
                                 <svg class="w-4 h-4 mr-2 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                                 </svg>
-                                Edit Profil
+                                Ubah biodata
                             </a>
-                            <button type="button" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-slate-700 transition-all duration-200 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 w-full">
-                                <svg class="w-4 h-4 mr-2 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
-                                </svg>
-                                Cetak Kartu
-                            </button>
                             <form action="{{ route('students.destroy', $student) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa ini?')" class="w-full">
                                 @csrf
                                 @method('DELETE')
@@ -81,24 +75,24 @@
             </div>
 
             <!-- Right Column: Tabs & Content -->
-            <div class="lg:col-span-8 xl:col-span-9">
+            <div class="min-w-0 lg:col-span-8 xl:col-span-9">
                 
                 <!-- Tab Navigation -->
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 mb-6 px-1 py-1 flex space-x-1">
-                    <button @click="activeTab = 'details'" 
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 mb-4 grid grid-cols-3 gap-1 p-1">
+                    <button type="button" @click="activeTab = 'details'" :aria-pressed="activeTab === 'details'"
                             :class="activeTab === 'details' ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'"
-                            class="flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-                        Detail Biodata
+                            class="min-h-11 rounded-lg px-1 py-2 text-sm font-medium transition-colors">
+                        Biodata
                     </button>
-                    <button @click="activeTab = 'loans'" 
+                    <button type="button" @click="activeTab = 'loans'" :aria-pressed="activeTab === 'loans'"
                             :class="activeTab === 'loans' ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'"
-                            class="flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-                        Riwayat Peminjaman
+                            class="min-h-11 rounded-lg px-1 py-2 text-sm font-medium transition-colors">
+                        Pinjaman
                     </button>
-                    <button @click="activeTab = 'fines'" 
+                    <button type="button" @click="activeTab = 'fines'" :aria-pressed="activeTab === 'fines'"
                             :class="activeTab === 'fines' ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'"
-                            class="flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-                        Denda & Pelanggaran
+                            class="min-h-11 rounded-lg px-1 py-2 text-sm font-medium transition-colors">
+                        Denda
                     </button>
                 </div>
 

@@ -1,0 +1,30 @@
+{
+    auto_https off
+    admin off
+    frankenphp
+}
+
+:8080 {
+    root * /app/public
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options SAMEORIGIN
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+
+    route {
+        @hidden path_regexp hidden (^|/)\.
+        respond @hidden 404
+
+        handle_path /storage/* {
+            root * /app/storage/app/public
+            file_server
+        }
+
+        handle {
+            php_server
+        }
+    }
+}

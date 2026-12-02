@@ -1,0 +1,92 @@
+name: Build dan publikasi image Docker
+
+on:
+  push:
+    branches: [main, release/docker]
+  workflow_dispatch:
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      IMAGE: ghcr.io/bimadevs/library_app
+      COMPOSE_PROJECT_NAME: library-ci
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build image AMD64
+        run: |
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag library-app:ci .
+
+      - name: Uji instalasi baru bersama MySQL
+        run: |
+          umask 077
+          cat > .env.production <<ENV
+          APP_IMAGE=library-app:ci
+          APP_PORT=18080
+          APP_URL=https://library.test
+          APP_KEY=base64:$(openssl rand -base64 32)
+          DB_PASSWORD=$(openssl rand -hex 24)
+          DB_ROOT_PASSWORD=$(openssl rand -hex 24)
+          ENV
+          docker compose --env-file .env.production up --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:18080/up >/dev/null
+          curl -fsS -H 'Host: library.test' -H 'X-Forwarded-Proto: https' \
+            http://127.0.0.1:18080/login -o "$RUNNER_TEMP/library-login.html"
+          grep -F 'https://library.test/build/assets/' "$RUNNER_TEMP/library-login.html" >/dev/null
+          css_path=$(grep -oE '/build/assets/[^" ]+\.css' "$RUNNER_TEMP/library-login.html" | sed -n '1p')
+          curl -fsS "http://127.0.0.1:18080$css_path" >/dev/null
+          curl -fsS http://127.0.0.1:18080/images/mudita-books.webp >/dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/register)" = 404
+          docker compose --env-file .env.production exec -T app php artisan help library:create-staff >/dev/null
+          docker compose --env-file .env.production exec -T app sh -c \
+            'printf %s ready > storage/app/public/ci-check.txt'
+          test "$(curl -fsS http://127.0.0.1:18080/storage/ci-check.txt)" = ready
+
+      - name: Tampilkan log jika uji gagal
+        if: failure()
+        run: |
+          if [ -f .env.production ]; then
+            docker compose --env-file .env.production logs --no-color --tail=100
+          fi
+
+      - name: Bersihkan kontainer dan data uji
+        if: always()
+        run: |
+          if [ -f .env.production ]; then
+            docker compose --env-file .env.production down --volumes
+          fi
+
+      - name: Publikasi ke GitHub Container Registry
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/docker'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag library-app:ci "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+
+          tag=release
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            tag=latest
+          fi
+          docker tag library-app:ci "$IMAGE:$tag"
+          docker push "$IMAGE:$tag"
+
+          echo "Image: \`$IMAGE:sha-$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tag rilis: \`$IMAGE:$tag\`" >> "$GITHUB_STEP_SUMMARY"

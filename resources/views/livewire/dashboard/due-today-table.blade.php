@@ -1,18 +1,13 @@
-<div class="card h-full">
-    <div class="card-header">
-        <span>Jatuh Tempo Hari Ini</span>
-        <span class="badge badge-warning">{{ $count }}</span>
+<div class="card min-w-0">
+    <div class="flex items-center justify-between gap-3">
+        <h3 class="dashboard-panel-title">Jatuh tempo hari ini</h3>
+        <span class="badge {{ $count ? 'badge-warning' : 'badge-primary' }}">{{ $count }}</span>
     </div>
-    
+
     @if($loans->isEmpty())
-        <div class="text-center py-8 text-slate-400">
-            <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-            </svg>
-            <p>Tidak ada peminjaman jatuh tempo hari ini</p>
-        </div>
+        <p class="dashboard-empty"><x-workspace-icon name="calendar" /> Tidak ada pinjaman yang jatuh tempo hari ini.</p>
     @else
-        <div class="data-table-container">
+        <div class="data-table-container mt-4" tabindex="0" aria-label="Jatuh tempo hari ini">
             <table class="data-table">
                 <thead>
                     <tr>
@@ -41,4 +36,7 @@
             </table>
         </div>
     @endif
+    <a href="{{ route('reports.loans') }}" wire:navigate class="dashboard-report-link">
+        Lihat laporan pinjaman <x-workspace-icon name="arrow" />
+    </a>
 </div>

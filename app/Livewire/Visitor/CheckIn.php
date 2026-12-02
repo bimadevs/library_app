@@ -61,8 +61,13 @@ class CheckIn extends Component
 
     public function checkIn()
     {
+        $this->lastVisitor = null;
+
         $this->validate([
             'nis' => 'required|string|exists:students,nis',
+        ], [
+            'nis.required' => 'Pindai kartu atau masukkan NIS terlebih dahulu.',
+            'nis.exists' => 'NIS tidak ditemukan. Periksa nomor atau cari nama siswa.',
         ]);
 
         $student = Student::where('nis', $this->nis)->first();
@@ -73,7 +78,7 @@ class CheckIn extends Component
             ->exists();
 
         if ($alreadyVisited) {
-            $this->addError('nis', 'Siswa ini sudah check-in hari ini.');
+            $this->addError('nis', 'Kunjungan siswa ini sudah tercatat hari ini.');
             $this->nis = '';
             return;
         }

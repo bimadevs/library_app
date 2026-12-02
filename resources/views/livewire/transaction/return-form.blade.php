@@ -30,7 +30,7 @@
      }">
     <!-- Messages -->
     @if($successMessage)
-        <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl flex items-start gap-3 shadow-sm animate-fade-in-down">
+        <div class="alert alert-success" role="status">
             <div class="p-1 bg-emerald-100 rounded-full">
                 <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
@@ -44,7 +44,7 @@
     @endif
 
     @if($errorMessage)
-        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-start gap-3 shadow-sm animate-fade-in-down">
+        <div class="alert alert-error" role="alert">
             <div class="p-1 bg-red-100 rounded-full">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -103,72 +103,44 @@
     @endif
 
     @if(!$selectedStudent)
-        <!-- Initial State: Search Student -->
-        <!-- Initial State: Search Student or Book -->
-        <div class="max-w-2xl mx-auto py-12">
-            <div class="text-center mb-8">
-                <h3 class="text-2xl font-bold text-slate-800">Mulai Pengembalian</h3>
-                <p class="text-slate-500 mt-2">Cari siswa atau scan buku yang akan dikembalikan</p>
+        <section class="card max-w-2xl">
+            <div class="flex items-center gap-3">
+                <span class="stat-icon"><x-workspace-icon name="scan" /></span>
+                <h2 class="dashboard-panel-title">Temukan pinjaman</h2>
             </div>
 
-            <!-- Option 1: Scan/Search Book -->
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-6 mb-6 relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-24 h-24 bg-blue-500 rounded-full opacity-5 -mr-10 -mt-10"></div>
-                <h4 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
-                    Scan / Cari Buku
-                </h4>
-                <div class="flex gap-2">
-                    <input type="text" 
-                           wire:model="bookSearch" 
-                           wire:keydown.enter="searchBorrower"
-                           placeholder="Scan barcode atau ketik judul buku..."
-                           class="form-input flex-1">
-                    <button wire:click="searchBorrower" class="btn btn-primary px-6">
-                        Cari
+            <form wire:submit="searchBorrower" class="mt-5">
+                <label for="return-search" class="form-label">Barcode atau judul buku</label>
+                <div class="flex flex-wrap gap-2">
+                    <input id="return-search" type="text" wire:model="bookSearch"
+                        placeholder="Pindai atau ketik barcode" class="form-input min-w-0 flex-1" autocomplete="off">
+                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="searchBorrower">
+                        <x-workspace-icon name="search" /> Cari buku
                     </button>
                 </div>
-                <p class="text-xs text-slate-400 mt-2">Sistem akan otomatis mendeteksi siswa peminjam.</p>
-            </div>
+            </form>
 
-            <div class="flex items-center gap-4 mb-6">
-                <div class="h-px bg-slate-200 flex-1"></div>
-                <span class="text-slate-400 text-sm font-medium">ATAU</span>
-                <div class="h-px bg-slate-200 flex-1"></div>
+            <div class="mt-5 border-t border-slate-200 pt-4">
+                <button type="button" x-ref="studentSearchTrigger" wire:click="openStudentModal" class="btn btn-secondary">
+                    <x-workspace-icon name="users" /> Cari nama atau NIS
+                </button>
             </div>
-
-            <!-- Option 2: Search Student -->
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-1 group cursor-pointer hover:border-blue-400 transition-colors"
-                 wire:click="openStudentModal">
-                <div class="p-6 flex items-center gap-6">
-                    <div class="w-16 h-16 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="text-lg font-bold text-slate-800 group-hover:text-blue-600 transition-colors">Cari Siswa Manual</h4>
-                        <p class="text-slate-500 text-sm">Cari berdasarkan Nama atau NIS siswa</p>
-                    </div>
-                    <div>
-                        <svg class="w-6 h-6 text-slate-300 group-hover:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </section>
     @else
         <!-- Active State: Two Column Layout -->
-        <form wire:submit="submit" class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <form wire:submit="submit" class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
             
             <!-- Left Column: Books -->
-            <div class="lg:col-span-2 space-y-6">
+            <div class="xl:col-span-2 min-w-0 space-y-5">
                 <!-- Book Selection Header -->
                 <div class="flex items-center justify-between">
                     <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <span class="w-2 h-8 bg-blue-500 rounded-full"></span>
+                        <x-workspace-icon name="book" />
                         Buku Dipinjam
                     </h3>
                     @if(count($borrowedBooks) > 0)
                         <div class="flex gap-3 text-sm">
-                            <button type="button" wire:click="selectAll" class="text-blue-600 hover:text-blue-700 font-medium">
+                            <button type="button" wire:click="selectAll" class="text-primary-700 hover:text-primary-800 font-medium">
                                 Pilih Semua
                             </button>
                             <span class="text-slate-300">|</span>
@@ -191,11 +163,11 @@
                                wire:model="barcodeInput" 
                                wire:keydown.enter.prevent="scanBarcode"
                                x-ref="bookBarcode"
-                               placeholder="Scan barcode buku untuk memilih otomatis..."
-                               class="bg-transparent border-none text-white placeholder-slate-400 focus:ring-0 w-full text-lg">
+                               aria-label="Barcode buku yang dikembalikan" placeholder="Pindai barcode buku"
+                               class="bg-transparent border-none text-white placeholder-slate-200 focus:ring-0 w-full text-sm sm:text-base">
                     </div>
                     <button type="button" wire:click="scanBarcode" class="px-4 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm font-medium transition-colors">
-                        Enter
+                        Pilih buku
                     </button>
                 </div>
 
@@ -213,15 +185,15 @@
                 @else
                     <div class="space-y-4">
                         @foreach($borrowedBooks as $book)
-                            <div class="group relative card overflow-hidden transition-all duration-300 cursor-pointer {{ in_array($book['loan_id'], $selectedLoans) ? 'ring-2 ring-blue-500 shadow-md bg-blue-50/30' : 'hover:shadow-md hover:bg-slate-50' }}"
+                            <div class="group relative card overflow-hidden transition-all duration-300 cursor-pointer {{ in_array($book['loan_id'], $selectedLoans) ? 'ring-2 ring-primary-600 bg-primary-50' : 'hover:shadow-md hover:bg-slate-50' }}"
                                  wire:click="toggleLoanSelection({{ $book['loan_id'] }})">
                                 <div class="p-5 flex items-start gap-5">
                                     <!-- Checkbox Area -->
                                     <div class="pt-1">
                                         <div class="relative flex items-center">
-                                            <input type="checkbox" 
+                                            <input type="checkbox" aria-label="Pilih {{ $book['book_title'] }}"
                                                    {{ in_array($book['loan_id'], $selectedLoans) ? 'checked' : '' }}
-                                                   class="w-6 h-6 rounded border-slate-300 text-blue-600 focus:ring-blue-500 pointer-events-none transition-colors">
+                                                   class="w-6 h-6 rounded border-slate-300 text-primary-700 focus:ring-primary-600 pointer-events-none transition-colors">
                                         </div>
                                     </div>
 
@@ -306,7 +278,7 @@
             </div>
 
             <!-- Right Column: Info & Summary -->
-            <div class="space-y-6 sticky top-6">
+            <div class="space-y-5 xl:sticky xl:top-20">
                 <!-- Student Card -->
                 <div class="card overflow-hidden">
                     <div class="card-header bg-slate-50/50 border-b border-slate-100 py-4 px-6 flex items-center justify-between">
@@ -393,11 +365,11 @@
                             @endif
 
                             <button type="submit" 
-                                    class="w-full btn btn-primary py-3 text-lg shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/40 transition-all transform hover:-translate-y-0.5"
+                                    class="w-full btn btn-primary"
                                     {{ count($selectedLoans) === 0 || ($this->getTotalPayableProperty() > 0 && (is_numeric($cashAmount) ? (float) $cashAmount : 0) < $this->getTotalPayableProperty()) ? 'disabled' : '' }}
                                     onclick="return confirm('Proses pengembalian buku? Pastikan data sudah benar.')">
                                 <span wire:loading.remove wire:target="submit">
-                                    Proses Transaksi
+                                    Simpan pengembalian
                                 </span>
                                 <span wire:loading wire:target="submit" class="flex items-center justify-center gap-2">
                                     <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -416,15 +388,16 @@
 
     <!-- Student Search Modal -->
     @if($showStudentModal)
-        <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="return-form-student-title" role="dialog" aria-modal="true"
+            x-data x-trap.inert.noscroll.noreturn="true" @keydown.escape.stop="$wire.closeStudentModal()">
             <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
                 <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" wire:click="closeStudentModal"></div>
                 <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
                 <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full">
                     <div class="bg-white px-6 pt-6 pb-4">
                         <div class="flex items-center justify-between mb-6">
-                            <h3 class="text-xl font-bold text-slate-800">Cari Siswa</h3>
-                            <button type="button" wire:click="closeStudentModal" class="text-slate-400 hover:text-slate-600 bg-slate-100 hover:bg-slate-200 p-2 rounded-full transition-colors">
+                            <h2 id="return-form-student-title" class="text-xl font-bold text-slate-800">Cari Siswa</h2>
+                            <button type="button" wire:click="closeStudentModal" class="icon-button" aria-label="Tutup pencarian">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                                 </svg>
@@ -436,7 +409,7 @@
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                             </div>
                             <input type="text" 
-                                   wire:model.live.debounce.300ms="studentSearch" 
+                                   aria-label="Nama atau NIS siswa" wire:model.live.debounce.300ms="studentSearch"
                                    placeholder="Ketik NIS atau nama siswa..."
                                    class="form-input pl-10 w-full text-lg"
                                    autofocus>
@@ -498,15 +471,16 @@
 
     <!-- Loan Selection Modal (For Ambiguous Search Results) -->
     @if($showLoanSelectionModal)
-        <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="return-book-options" role="dialog" aria-modal="true"
+            x-data x-trap.inert.noscroll="true" @keydown.escape.stop="$wire.closeLoanSelectionModal()">
             <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
                 <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" wire:click="closeLoanSelectionModal"></div>
                 <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
                 <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
                     <div class="bg-white px-6 pt-6 pb-4">
                         <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-xl font-bold text-slate-800">Pilih Peminjaman</h3>
-                            <button type="button" wire:click="closeLoanSelectionModal" class="text-slate-400 hover:text-slate-600 bg-slate-100 hover:bg-slate-200 p-2 rounded-full transition-colors">
+                            <h2 id="return-book-options" class="text-xl font-bold text-slate-800">Pilih Peminjaman</h2>
+                            <button type="button" wire:click="closeLoanSelectionModal" class="icon-button" aria-label="Tutup pilihan buku">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                                 </svg>

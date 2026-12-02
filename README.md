@@ -57,3 +57,7 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Deployment server
+
+Ikuti [panduan deployment Docker](DEPLOY.md) untuk memasang aplikasi, membuat akun petugas, dan memperbarui image dari GitHub Container Registry.

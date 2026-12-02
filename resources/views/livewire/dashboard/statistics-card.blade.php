@@ -1,4 +1,4 @@
-<div class="stat-card group">
+<div class="stat-card">
     <div class="stat-icon">
         @if($icon === 'book')
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -18,8 +18,8 @@
             </svg>
         @endif
     </div>
-    <div class="flex flex-col items-end">
-        <p class="stat-value">{{ $this->getFormattedValue() }}</p>
+    <div class="min-w-0">
         <p class="stat-label">{{ $title }}</p>
+        <p class="stat-value">{{ $this->getFormattedValue() }}</p>
     </div>
 </div>

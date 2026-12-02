@@ -1,16 +1,8 @@
-<x-app-layout>
+<x-app-layout title="Pengembalian buku">
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-xl font-semibold text-slate-800">Pengembalian Buku</h2>
-                <p class="text-sm text-slate-500 mt-1">Proses pengembalian buku dari siswa</p>
-            </div>
-        </div>
+        <h1>Pengembalian buku</h1>
+        <p class="mt-2 text-sm text-slate-600">Temukan pinjaman siswa, pilih buku, lalu catat pengembalian.</p>
     </x-slot>
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <livewire:transaction.return-form />
-        </div>
-    </div>
+    <livewire:transaction.return-form />
 </x-app-layout>

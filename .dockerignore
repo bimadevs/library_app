@@ -1,53 +1,41 @@
-# Git
-.git
-.gitignore
-.gitattributes
+**
+!app
+!app/**
+!bootstrap
+!bootstrap/**
+!config
+!config/**
+!database
+!database/migrations
+!database/migrations/**
+!database/seeders
+!database/seeders/**
+!database/factories
+!database/factories/**
+!docker
+!docker/entrypoint.sh
+!docker/Caddyfile
+!docker/php
+!docker/php/php.ini
+!public
+!public/**
+!resources
+!resources/**
+!routes
+!routes/**
+!artisan
+!composer.json
+!composer.lock
+!package.json
+!package-lock.json
+!postcss.config.js
+!tailwind.config.js
+!vite.config.js
 
-# Dependencies (will be installed in Docker)
-node_modules
-vendor
-
-# IDE / Editor
-.idea
-.vscode
-.fleet
-.nova
-.zed
-.phpactor.json
-
-# Environment (use .env.docker instead)
-.env
-.env.backup
-.env.production
-
-# Logs
-*.log
-storage/logs/*
-
-# Testing
-tests
-phpunit.xml
-.phpunit.cache
-.phpunit.result.cache
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Docker
-docker-compose*.yml
-Dockerfile
-.dockerignore
-
-# Misc
-*.md
-.editorconfig
-.kiro
-.sisyphus
-.server_status
-initial_page.html
-cookies.txt
-book_id.txt
-test.md
-seed_book.php
-seed_test_data.php
+**/.env*
+**/cookies.txt
+bootstrap/cache/**
+public/build/
+public/hot
+public/storage
+public/**/*.json

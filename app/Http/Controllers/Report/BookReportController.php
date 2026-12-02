@@ -60,7 +60,6 @@ class BookReportController extends Controller
                 'books.publisher_id',
                 'books.publish_year',
                 'books.isbn',
-                'books.cover_image',
                 'books.category_id',
                 'books.stock'
             ])
@@ -76,7 +75,6 @@ class BookReportController extends Controller
                 'books.publisher_id',
                 'books.publish_year',
                 'books.isbn',
-                'books.cover_image',
                 'books.category_id',
                 'books.stock'
             ])
@@ -99,7 +97,6 @@ class BookReportController extends Controller
                 'books.publisher_id',
                 'books.publish_year',
                 'books.isbn',
-                'books.cover_image',
                 'books.category_id',
                 'books.stock',
                 'books.entry_date'
@@ -115,7 +112,6 @@ class BookReportController extends Controller
                 'books.publisher_id',
                 'books.publish_year',
                 'books.isbn',
-                'books.cover_image',
                 'books.category_id',
                 'books.stock',
                 'books.entry_date'

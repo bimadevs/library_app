@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Book;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Collection;
@@ -12,23 +11,11 @@ class BookService
 {
     public function createBook(array $data): Book
     {
-        if (isset($data['cover_image']) && $data['cover_image'] instanceof UploadedFile) {
-            $data['cover_image'] = $data['cover_image']->store('books/covers', 'public');
-        }
-
         return Book::create($data);
     }
 
     public function updateBook(Book $book, array $data): Book
     {
-        if (isset($data['cover_image']) && $data['cover_image'] instanceof UploadedFile) {
-            // Delete old image if exists
-            if ($book->cover_image && Storage::disk('public')->exists($book->cover_image)) {
-                Storage::disk('public')->delete($book->cover_image);
-            }
-            $data['cover_image'] = $data['cover_image']->store('books/covers', 'public');
-        }
-
         $book->update($data);
         return $book;
     }

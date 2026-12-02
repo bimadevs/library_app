@@ -1,155 +1,50 @@
-# ============================================
-# Stage 1: Composer - Install PHP Dependencies
-# ============================================
-FROM php:8.3-cli-alpine AS composer
+# syntax=docker/dockerfile:1
 
+FROM dunglas/frankenphp:1-php8.4-alpine AS php-runtime
 WORKDIR /app
+RUN install-php-extensions pdo_mysql gd zip intl bcmath opcache
 
-# Install composer dependencies
-RUN apk add --no-cache \
-    zip \
-    unzip \
-    git \
-    libpng-dev \
-    libjpeg-turbo-dev \
-    freetype-dev \
-    libzip-dev
-
-# Install PHP extensions required for composer install scripts
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd zip
-
-# Get latest Composer
+FROM php-runtime AS dependencies
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-
 COPY composer.json composer.lock ./
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer install \
+    --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+COPY app app
+COPY database database
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload \
+    --no-dev --no-scripts --optimize --no-interaction
 
-# Prevent DB connection during build
-ENV DB_CONNECTION=mysql
-
-RUN composer install \
-    --no-dev \
-    --no-scripts \
-    --no-autoloader \
-    --prefer-dist \
-    --no-interaction
-
-COPY . .
-
-RUN composer dump-autoload --optimize --no-dev
-
-# ============================================
-# Stage 2: Node - Build Frontend Assets
-# ============================================
-FROM node:20-alpine AS node
-
+FROM node:22-alpine AS frontend
 WORKDIR /app
-
 COPY package.json package-lock.json ./
-
-RUN npm ci
-
-COPY . .
-
+RUN npm ci --no-audit --no-fund
+COPY resources resources
+COPY --from=dependencies /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views vendor/laravel/framework/src/Illuminate/Pagination/resources/views
+COPY tailwind.config.js postcss.config.js vite.config.js ./
 RUN npm run build
 
-# ============================================
-# Stage 3: Production - PHP 8.3 FPM
-# ============================================
-FROM php:8.3-fpm-alpine AS production
+FROM php-runtime AS production
+LABEL org.opencontainers.image.source="https://github.com/bimadevs/library_app"
+COPY --from=dependencies /app/vendor vendor
+COPY app app
+COPY bootstrap bootstrap
+COPY config config
+COPY database database
+COPY public public
+COPY resources/views resources/views
+COPY routes routes
+COPY artisan composer.json ./
+COPY --from=frontend /app/public/build public/build
+COPY docker/Caddyfile /etc/frankenphp/Caddyfile
+COPY docker/php/php.ini /usr/local/etc/php/conf.d/production.ini
+COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/library-entrypoint
+RUN addgroup -S library && adduser -S -G library library \
+    && mkdir -p storage/app/public storage/app/private storage/framework/cache/data \
+        storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && ln -s /app/storage/app/public public/storage \
+    && chown -R library:library storage bootstrap/cache /data /config
 
-LABEL maintainer="BimaDevs"
-LABEL description="School Library Management System"
-
-# Install system dependencies
-RUN apk add --no-cache \
-    curl \
-    libpng-dev \
-    libjpeg-turbo-dev \
-    freetype-dev \
-    libzip-dev \
-    zip \
-    unzip \
-    icu-dev \
-    oniguruma-dev \
-    libxml2-dev \
-    linux-headers \
-    shadow \
-    bash
-
-# Install PHP extensions
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) \
-        pdo_mysql \
-        gd \
-        zip \
-        intl \
-        bcmath \
-        exif \
-        pcntl \
-        mbstring \
-        xml \
-        opcache
-
-# Create system user
-RUN addgroup -g 1000 -S www \
-    && adduser -u 1000 -S www -G www
-
-# Configure PHP-FPM to run as www
-RUN sed -i 's/user = www-data/user = www/g' /usr/local/etc/php-fpm.d/www.conf \
-    && sed -i 's/group = www-data/group = www/g' /usr/local/etc/php-fpm.d/www.conf
-
-# Set working directory
-WORKDIR /var/www/html
-
-# Copy PHP config
-COPY docker/php/php.ini /usr/local/etc/php/conf.d/custom.ini
-
-# Copy application code
-COPY --chown=www:www . .
-
-# Copy composer dependencies from stage 1
-COPY --from=composer --chown=www:www /app/vendor ./vendor
-
-# Copy built assets from stage 2
-COPY --from=node --chown=www:www /app/public/build ./public/build
-
-# Remove unnecessary files
-RUN rm -rf node_modules \
-    .git \
-    .github \
-    tests \
-    docker \
-    .env \
-    .env.example \
-    .editorconfig \
-    .gitignore \
-    .gitattributes \
-    phpunit.xml \
-    *.md \
-    *.txt \
-    *.sh \
-    *.cjs
-
-# Create required directories and set permissions
-RUN mkdir -p \
-        storage/app/public \
-        storage/app/private \
-        storage/framework/cache/data \
-        storage/framework/sessions \
-        storage/framework/views \
-        storage/logs \
-        bootstrap/cache \
-    && chown -R www:www /var/www/html \
-    && chmod -R 775 storage bootstrap/cache
-
-# Copy entrypoint script
-COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
-
-# Expose port 9000 for PHP-FPM
-EXPOSE 9000
-
-# Use custom entrypoint
-ENTRYPOINT ["entrypoint.sh"]
-CMD ["php-fpm"]
+USER library
+EXPOSE 8080
+ENTRYPOINT ["library-entrypoint"]
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]

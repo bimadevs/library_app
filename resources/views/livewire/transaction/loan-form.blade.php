@@ -31,7 +31,7 @@
      
     <!-- Messages -->
     @if($successMessage)
-        <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl flex items-start gap-3 shadow-sm animate-fade-in-down">
+        <div class="alert alert-success" role="status">
             <div class="p-1 bg-emerald-100 rounded-full">
                 <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
@@ -45,7 +45,7 @@
     @endif
 
     @if($errorMessage)
-        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-start gap-3 shadow-sm animate-fade-in-down">
+        <div class="alert alert-error" role="alert">
             <div class="p-1 bg-red-100 rounded-full">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -59,7 +59,7 @@
     @endif
 
     @if($warningMessage)
-        <div class="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-xl flex items-start gap-3 shadow-sm animate-fade-in-down">
+        <div class="alert alert-warning" role="status">
             <div class="p-1 bg-amber-100 rounded-full">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
@@ -72,21 +72,21 @@
         </div>
     @endif
 
-    <form wire:submit="submit" class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+    <form wire:submit="submit" class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
         
         <!-- Left Column: Inputs -->
-        <div class="lg:col-span-2 space-y-6">
+        <div class="xl:col-span-2 min-w-0 space-y-5">
             
             <!-- Student Selection -->
-            <div class="card overflow-hidden">
+            <div class="card transaction-card overflow-hidden">
                 <div class="card-header bg-slate-50/50 border-b border-slate-100 py-4 px-6 flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                        <div class="p-2 bg-primary-100 text-primary-700 rounded-lg">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                             </svg>
                         </div>
-                        <h3 class="font-semibold text-slate-800">Identitas Peminjam</h3>
+                        <h3 class="font-semibold text-slate-800">Identitas peminjam</h3>
                     </div>
                     @if($selectedStudent)
                         <button type="button" wire:click="clearStudent" class="text-sm text-slate-400 hover:text-red-500 transition-colors flex items-center gap-1">
@@ -136,19 +136,9 @@
                             </div>
                         </div>
                     @else
-                        <div class="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-xl hover:border-blue-300 transition-colors group cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
-                             wire:click="openStudentModal"
-                             x-ref="studentSelectTrigger"
-                             tabindex="0"
-                             @keydown.enter="$wire.openStudentModal()">
-                            <div class="w-16 h-16 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                                </svg>
-                            </div>
-                            <h3 class="text-lg font-medium text-slate-800 group-hover:text-blue-600 transition-colors">Pilih Siswa</h3>
-                            <p class="text-slate-500 text-sm mt-1 max-w-xs mx-auto">Klik di sini atau tekan Enter untuk mencari siswa</p>
-                        </div>
+                        <button type="button" wire:click="openStudentModal" x-ref="studentSelectTrigger" class="btn btn-primary">
+                            <x-workspace-icon name="search" /> Cari dan pilih siswa
+                        </button>
                         @error('studentId')
                             <p class="text-sm text-red-600 mt-2 text-center">{{ $message }}</p>
                         @enderror
@@ -157,8 +147,8 @@
             </div>
 
             <!-- Book Selection -->
-            <div class="card overflow-hidden transition-all duration-300"
-                 x-bind:class="{ 'opacity-50 grayscale pointer-events-none': !studentSelected }">
+            <div class="card transaction-card overflow-hidden transition-all duration-300"
+                 x-bind:class="{ 'opacity-70': !studentSelected }" :inert="!studentSelected">
                 <div class="card-header bg-slate-50/50 border-b border-slate-100 py-4 px-6 flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
@@ -166,14 +156,14 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                             </svg>
                         </div>
-                        <h3 class="font-semibold text-slate-800">Buku yang Dipinjam</h3>
+                        <h3 class="font-semibold text-slate-800">Buku yang dipinjam</h3>
                     </div>
                 </div>
 
                 <div class="p-6">
                     <!-- Scanner Section (Always Visible) -->
                     <div class="mb-6 relative">
-                        <label class="block text-sm font-medium text-slate-700 mb-2">Scan Barcode / Tambah Buku</label>
+                        <label for="loan-barcode" class="form-label">Barcode buku</label>
                         <div class="relative group">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-emerald-500 transition-colors">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -181,13 +171,12 @@
                                 </svg>
                             </div>
                             <input type="text" 
-                                    wire:model="barcodeInput" 
-                                    wire:keydown.enter.prevent="scanBarcode"
-                                    x-ref="bookBarcode"
+                                    id="loan-barcode" wire:model="barcodeInput"
+                                                                        x-ref="bookBarcode"
                                     x-bind:disabled="!studentSelected"
-                                       @keydown.window="if ($event.key === 'Enter' && studentSelected && $refs.bookBarcode.value === '' && $wire.selectedBookCopies.length > 0) { $wire.submit(); }"
-                                    placeholder="Scan barcode buku di sini..."
-                                    class="form-input pl-10 w-full transition-shadow focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-100 disabled:cursor-not-allowed">
+                                       @keydown.enter.prevent="if ($event.target.value.trim()) $wire.scanBarcode(); else if ($wire.selectedBookCopies.length > 0) $wire.submit()"
+                                    placeholder="Pindai atau ketik"
+                                    class="form-input pl-10 pr-24 w-full transition-shadow focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-100 disabled:cursor-not-allowed">
                             <button type="button" 
                                     wire:click="scanBarcode" 
                                     x-bind:disabled="!studentSelected"
@@ -197,7 +186,7 @@
                         </div>
                         <div class="mt-2 text-right">
                             <button type="button" wire:click="openBookModal" class="text-sm text-emerald-600 hover:text-emerald-700 font-medium hover:underline">
-                                Atau cari di katalog manual &rarr;
+                                Cari di katalog
                             </button>
                         </div>
                         @error('selectedBookCopies')
@@ -226,7 +215,7 @@
                                     </svg>
                                 </div>
                                 <p class="text-slate-500 text-sm">Belum ada buku yang dipilih</p>
-                                <p class="text-slate-400 text-xs mt-1">Scan barcode atau cari manual untuk menambahkan</p>
+                                <p class="text-slate-400 text-xs mt-1">Pindai barcode atau cari buku di katalog.</p>
                             </div>
                         @else
                             <div class="space-y-3">
@@ -263,15 +252,15 @@
         </div>
 
         <!-- Right Column: Settings & Actions -->
-        <div class="space-y-6 sticky top-6">
-            <div class="card overflow-hidden border-t-4 border-t-blue-500">
+        <div class="space-y-5 xl:sticky xl:top-20">
+            <div class="card transaction-card overflow-hidden">
                 <div class="card-header bg-white border-b border-slate-100 py-4 px-6">
-                    <h3 class="font-semibold text-slate-800">Detail Peminjaman</h3>
+                    <h3 class="font-semibold text-slate-800">Detail peminjaman</h3>
                 </div>
                 <div class="p-6 space-y-5">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-2">Tipe Peminjaman</label>
-                        <select wire:model.live="loanType" class="form-select w-full bg-slate-50 focus:bg-white transition-colors">
+                        <label for="loan-type" class="form-label">Jenis peminjaman</label>
+                        <select id="loan-type" wire:model.live="loanType" class="form-select w-full bg-slate-50 focus:bg-white transition-colors">
                             @foreach($loanTypeOptions as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
                             @endforeach
@@ -281,29 +270,29 @@
 
                     @if($loanType === 'custom')
                         <div class="animate-fade-in-down">
-                            <label class="block text-sm font-medium text-slate-700 mb-2">Tanggal Jatuh Tempo</label>
+                            <label for="loan-date" class="form-label">Tanggal jatuh tempo</label>
                             <input type="date" 
-                                   wire:model="customDueDate" 
+                                   id="loan-date" wire:model="customDueDate"
                                    min="{{ date('Y-m-d') }}"
                                    class="form-input w-full">
                             @error('customDueDate') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     @else
-                        <div class="bg-blue-50 rounded-lg p-4 border border-blue-100">
+                        <div class="bg-primary-50 rounded-lg p-4 border border-primary-100">
                             <div class="flex items-start gap-3">
                                 <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                 </svg>
                                 <div>
-                                    <p class="text-sm text-blue-800 font-medium">Estimasi Jatuh Tempo</p>
-                                    <p class="text-lg font-bold text-blue-900 mt-1">
+                                    <p class="text-sm text-primary-800 font-medium">Estimasi Jatuh Tempo</p>
+                                    <p class="text-lg font-bold text-primary-900 mt-1">
                                         @if($loanType === 'regular')
-                                            {{ now()->addDays(7)->isoFormat('D MMMM Y') }}
+                                            {{ now()->addDays(7)->locale('id')->isoFormat('D MMMM Y') }}
                                         @elseif($loanType === 'semester')
-                                            {{ now()->addDays(180)->isoFormat('D MMMM Y') }}
+                                            {{ now()->addDays(180)->locale('id')->isoFormat('D MMMM Y') }}
                                         @endif
                                     </p>
-                                    <p class="text-xs text-blue-600 mt-1">
+                                    <p class="text-xs text-primary-700 mt-1">
                                         @if($loanType === 'regular')
                                             Durasi: 7 Hari
                                         @elseif($loanType === 'semester')
@@ -317,13 +306,13 @@
 
                     <div class="pt-4 border-t border-slate-100">
                         <button type="submit" 
-                                class="btn btn-primary w-full py-3 text-lg shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all transform hover:-translate-y-0.5"
-                                wire:loading.attr="disabled">
+                                class="btn btn-primary w-full"
+                                wire:loading.attr="disabled" :disabled="!studentSelected">
                             <span wire:loading.remove wire:target="submit" class="flex items-center justify-center gap-2">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                 </svg>
-                                Proses Peminjaman
+                                Simpan peminjaman
                             </span>
                             <span wire:loading wire:target="submit" class="flex items-center justify-center gap-2">
                                 <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -334,7 +323,7 @@
                             </span>
                         </button>
                         <button type="button" wire:click="resetForm" class="btn btn-secondary w-full mt-3 text-sm">
-                            Reset Form
+                            Kosongkan formulir
                         </button>
                     </div>
                 </div>
@@ -344,15 +333,16 @@
 
     <!-- Student Search Modal -->
     @if($showStudentModal)
-        <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="loan-form-student-title" role="dialog" aria-modal="true"
+            x-data x-trap.inert.noscroll.noreturn="true" @keydown.escape.stop="$wire.closeStudentModal()">
             <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
                 <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" wire:click="closeStudentModal"></div>
                 <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
                 <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full">
                     <div class="bg-white px-6 pt-6 pb-4">
                         <div class="flex items-center justify-between mb-6">
-                            <h3 class="text-xl font-bold text-slate-800">Cari Siswa</h3>
-                            <button type="button" wire:click="closeStudentModal" class="text-slate-400 hover:text-slate-600 bg-slate-100 hover:bg-slate-200 p-2 rounded-full transition-colors">
+                            <h2 id="loan-form-student-title" class="text-xl font-bold text-slate-800">Cari Siswa</h2>
+                            <button type="button" wire:click="closeStudentModal" class="icon-button" aria-label="Tutup pencarian">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                                 </svg>
@@ -364,7 +354,7 @@
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                             </div>
                             <input type="text" 
-                                   wire:model.live.debounce.300ms="studentSearch" 
+                                   aria-label="Nama atau NIS siswa" wire:model.live.debounce.300ms="studentSearch"
                                    placeholder="Ketik NIS atau nama siswa..."
                                    class="form-input pl-10 w-full text-lg"
                                    autofocus>
@@ -392,7 +382,7 @@
                                                 class="w-full text-left p-4 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 transition-all group">
                                             <div class="flex items-center justify-between">
                                                 <div class="flex items-center gap-4">
-                                                    <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                                    <div class="w-10 h-10 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-sm group-hover:bg-blue-600 group-hover:text-white transition-colors">
                                                         {{ substr($student->name, 0, 1) }}
                                                     </div>
                                                     <div>
@@ -425,15 +415,16 @@
 
     <!-- Book Search Modal -->
     @if($showBookModal)
-        <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="loan-form-book-title" role="dialog" aria-modal="true"
+            x-data x-trap.inert.noscroll.noreturn="true" @keydown.escape.stop="$wire.closeBookModal()">
             <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
                 <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" wire:click="closeBookModal"></div>
                 <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
                 <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full">
                     <div class="bg-white px-6 pt-6 pb-4">
                         <div class="flex items-center justify-between mb-6">
-                            <h3 class="text-xl font-bold text-slate-800">Cari Buku</h3>
-                            <button type="button" wire:click="closeBookModal" class="text-slate-400 hover:text-slate-600 bg-slate-100 hover:bg-slate-200 p-2 rounded-full transition-colors">
+                            <h2 id="loan-form-book-title" class="text-xl font-bold text-slate-800">Cari Buku</h2>
+                            <button type="button" wire:click="closeBookModal" class="icon-button" aria-label="Tutup pencarian">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                                 </svg>
@@ -445,7 +436,7 @@
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                             </div>
                             <input type="text" 
-                                   wire:model.live.debounce.300ms="bookSearch" 
+                                   aria-label="Judul, penulis, atau barcode" wire:model.live.debounce.300ms="bookSearch"
                                    placeholder="Judul, penulis, atau barcode..."
                                    class="form-input pl-10 w-full text-lg"
                                    autofocus>

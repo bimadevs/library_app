@@ -10,7 +10,7 @@
                     </svg>
                 </div>
                 <input type="text" 
-                       wire:model.live.debounce.300ms="search" 
+                       aria-label="Cari siswa" wire:model.live.debounce.300ms="search"
                        placeholder="Cari NIS atau nama siswa..."
                        class="block w-full py-2.5 pl-10 pr-3 text-slate-900 placeholder-slate-400 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
             </div>
@@ -18,7 +18,7 @@
             <!-- Per Page -->
             <div class="flex items-center gap-3 w-full lg:w-auto justify-end">
                 <label class="text-sm text-slate-600 font-medium">Tampilkan:</label>
-                <select wire:model.live="perPage" class="block w-24 py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
+                <select aria-label="Siswa per halaman" wire:model.live="perPage" class="block w-24 py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
                     <option value="10">10</option>
                     <option value="25">25</option>
                     <option value="50">50</option>
@@ -29,28 +29,28 @@
 
         <!-- Filters -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-5 border-t border-slate-100">
-            <select wire:model.live="filterClass" class="block w-full py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
+            <select aria-label="Kelas" wire:model.live="filterClass" class="block w-full py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
                 <option value="">Semua Kelas</option>
                 @foreach($classes as $class)
                     <option value="{{ $class->id }}">{{ $class->name }}</option>
                 @endforeach
             </select>
 
-            <select wire:model.live="filterMajor" class="block w-full py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
+            <select aria-label="Jurusan" wire:model.live="filterMajor" class="block w-full py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
                 <option value="">Semua Jurusan</option>
                 @foreach($majors as $major)
                     <option value="{{ $major->id }}">{{ $major->name }}</option>
                 @endforeach
             </select>
 
-            <select wire:model.live="filterAcademicYear" class="block w-full py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
+            <select aria-label="Tahun ajaran" wire:model.live="filterAcademicYear" class="block w-full py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
                 <option value="">Semua Tahun Ajaran</option>
                 @foreach($academicYears as $academicYear)
                     <option value="{{ $academicYear->id }}">{{ $academicYear->name }}</option>
                 @endforeach
             </select>
 
-            <select wire:model.live="filterStatus" class="block w-full py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
+            <select aria-label="Status siswa" wire:model.live="filterStatus" class="block w-full py-2 pl-3 pr-10 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 sm:text-sm transition-colors duration-200">
                 <option value="">Semua Status</option>
                 <option value="1">Aktif</option>
                 <option value="0">Tidak Aktif</option>
@@ -61,7 +61,7 @@
                     <svg class="w-4 h-4 mr-2 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
-                    Reset Filter
+                    Hapus filter
                 </button>
             @endif
         </div>
@@ -164,7 +164,7 @@
                                     </a>
                                     <a href="{{ route('students.edit', $student) }}" 
                                        class="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all duration-200"
-                                       title="Edit">
+                                       title="Ubah siswa" aria-label="Ubah siswa">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                         </svg>

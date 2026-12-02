@@ -44,7 +44,6 @@ class UpdateBookRequest extends FormRequest
             'entry_date' => 'required|date',
             'price' => 'nullable|numeric|min:0',
             'is_textbook' => 'boolean',
-            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
     }
 }

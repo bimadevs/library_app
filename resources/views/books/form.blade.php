@@ -8,78 +8,15 @@
     </x-slot>
 
     <div class="max-w-7xl mx-auto pb-12">
-        <form action="{{ $book->exists ? route('books.update', $book) : route('books.store') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ $book->exists ? route('books.update', $book) : route('books.store') }}" method="POST">
             @csrf
             @if($book->exists)
                 @method('PUT')
             @endif
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_13rem] gap-6 items-start">
                 
-                <!-- Left Column: Cover Image (Sticky) -->
-                <div class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-8 space-y-6">
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                        <label class="block text-sm font-semibold text-slate-900 mb-4">Cover Buku</label>
-                        
-                        <div x-data="{ photoName: null, photoPreview: null }" class="space-y-4">
-                            <!-- Current Profile Photo -->
-                            <div class="relative aspect-[2/3] w-full rounded-xl overflow-hidden bg-slate-100 border-2 border-dashed border-slate-300 hover:border-indigo-400 transition-colors group">
-                                <!-- Image Preview -->
-                                <div class="w-full h-full" x-show="!photoPreview">
-                                    @if($book->exists && $book->cover_image)
-                                        <img src="{{ Storage::url($book->cover_image) }}" alt="Cover" class="w-full h-full object-cover">
-                                    @else
-                                        <div class="w-full h-full flex flex-col items-center justify-center text-slate-400">
-                                            <svg class="w-12 h-12 mb-2 group-hover:text-indigo-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                            </svg>
-                                            <span class="text-xs font-medium">Upload Image</span>
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <!-- New Photo Preview -->
-                                <div class="w-full h-full bg-cover bg-no-repeat bg-center" x-show="photoPreview" style="display: none;"
-                                     :style="'background-image: url(\'' + photoPreview + '\');'">
-                                </div>
-
-                                <input type="file" name="cover_image" id="cover_image" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                       accept="image/*"
-                                       @change="
-                                           const file = $event.target.files[0];
-                                           if (file) {
-                                               photoName = file.name;
-                                               const reader = new FileReader();
-                                               reader.onload = (e) => { photoPreview = e.target.result; };
-                                               reader.readAsDataURL(file);
-                                           }
-                                       ">
-                            </div>
-                            
-                            <p class="text-xs text-slate-500 text-center">
-                                Format: JPG, PNG. Max: 2MB.<br>
-                                Klik area gambar untuk mengganti.
-                            </p>
-                            @error('cover_image')
-                                <p class="text-xs text-rose-600 text-center">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="flex flex-col gap-3">
-                        <button type="submit" class="btn btn-primary justify-center py-3 shadow-lg shadow-indigo-200">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                            </svg>
-                            {{ $book->exists ? 'Simpan Perubahan' : 'Simpan Buku Baru' }}
-                        </button>
-                        <a href="{{ route('books.index') }}" class="btn btn-secondary justify-center">Batal & Kembali</a>
-                    </div>
-                </div>
-
-                <!-- Right Column: Form Fields -->
-                <div class="lg:col-span-8 xl:col-span-9 space-y-8">
+                <div class="min-w-0 space-y-6">
                     
                     <!-- Section 1: Informasi Utama -->
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
@@ -280,6 +217,19 @@
                         </div>
                     </div>
 
+                </div>
+
+                <div class="lg:sticky lg:top-24">
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col gap-3">
+                        <button type="submit" class="btn btn-primary justify-center py-3 shadow-lg shadow-indigo-200">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            {{ $book->exists ? 'Simpan Perubahan' : 'Simpan Buku Baru' }}
+                        </button>
+                        <a href="{{ route('books.index') }}" class="btn btn-secondary justify-center">Batal & Kembali</a>
+                    </div>
                 </div>
             </div>
         </form>

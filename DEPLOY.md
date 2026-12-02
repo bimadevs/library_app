@@ -1,220 +1,182 @@
-# 🚀 Panduan Deployment - School Library
+# Deploy Perpustakaan SMK Mudita
 
-Panduan lengkap untuk deploy aplikasi **School Library** ke server (VPS, Home Server, Ubuntu) menggunakan Docker Compose.
+Panduan ini untuk pemasangan baru di VPS Linux AMD64 dengan domain HTTPS. GitHub Actions membangun image dan menerbitkannya di GitHub Container Registry. Server menjalankan aplikasi dan MySQL lewat Docker Compose.
 
----
+## 1. Siapkan server dan domain
 
-## 📋 Daftar Isi
+- Gunakan VPS AMD64 dengan 2 GB RAM sebagai titik awal. Sediakan ruang untuk image, data MySQL, unggahan, dan cadangan.
+- Pasang Docker Engine dan plugin Docker Compose. Dari terminal server, pastikan `docker version` menampilkan bagian Server dan `docker compose version` menampilkan versi. [Panduan resmi Docker](https://docs.docker.com/engine/install/)
+- Pastikan `git` dan `openssl` tersedia. Arahkan DNS domain perpustakaan ke IP server. Reverse proxy di server akan menangani HTTPS dan menerima koneksi dari port 80 serta 443.
 
-1. [Prasyarat](#1-prasyarat)
-2. [Persiapan Server](#2-persiapan-server)
-3. [Instalasi & Konfigurasi](#3-instalasi--konfigurasi)
-4. [Menjalankan Aplikasi](#4-menjalankan-aplikasi)
-5. [Pindah Server (Migrasi)](#5-pindah-server-migrasi)
-6. [Maintenance & Backup](#6-maintenance--backup)
-7. [Troubleshooting](#7-troubleshooting)
+Port aplikasi 8080 hanya terikat ke localhost server. MySQL terhubung ke aplikasi melalui jaringan internal Compose.
 
----
+## 2. Ambil konfigurasi dan buat rahasia
 
-## 1. Prasyarat
-
-Pastikan server Anda (Ubuntu 20.04/22.04 recommended) sudah terinstal:
-
-- **Docker**: v24.0+
-- **Docker Compose**: v2.20+
-- **Git**
-
-### Cara Install di Ubuntu
+Jalankan perintah berikut dari terminal server.
 
 ```bash
-# Update system
-sudo apt update && sudo apt upgrade -y
-
-# Install Docker
-curl -fsSL https://get.docker.com -o get-docker.sh
-sudo sh get-docker.sh
-
-# Tambahkan user ke grup docker (agar tidak perlu sudo)
-sudo usermod -aG docker $USER
-
-# Logout dan login kembali
-exit
+git clone --branch release/docker https://github.com/bimadevs/library_app.git
+cd library_app
 ```
 
----
-
-## 2. Persiapan Server
+Ganti `https://perpustakaan.example.com` dengan domain Anda pada blok berikut, lalu jalankan seluruh blok sekali. Ia membuat file `.env.production` dengan izin baca dan tulis untuk pemilik serta mencegah file yang sudah ada tertimpa.
 
 ```bash
-# Buat direktori project
-mkdir -p ~/library-app
-cd ~/library-app
+(
+  umask 077
+  set -C
+  cat > .env.production <<EOF_ENV
+APP_URL=https://perpustakaan.example.com
+APP_PORT=8080
+APP_IMAGE=ghcr.io/bimadevs/library_app:release
+APP_KEY=base64:$(openssl rand -base64 32)
+DB_PASSWORD=$(openssl rand -hex 24)
+DB_ROOT_PASSWORD=$(openssl rand -hex 24)
+EOF_ENV
+)
 ```
 
----
+Simpan salinan `.env.production` di tempat yang aksesnya dibatasi. Pertahankan `APP_KEY` dan kedua kata sandi MySQL pada pembaruan rutin. Compose memakai kredensial MySQL saat menginisialisasi volume kosong.
 
-## 3. Instalasi & Konfigurasi
-
-### 3.1 Clone Repository / Upload File
-
-Jika menggunakan Git:
-```bash
-git clone https://github.com/username/library_app.git .
-```
-Atau upload file project manual via SFTP/SCP.
-
-### 3.2 Setup Environment
-
-```bash
-# Copy file environment docker
-cp .env.docker .env.docker.local
-
-# Edit konfigurasi
-nano .env.docker.local
-```
-
-**Wajib Diubah di `.env.docker.local`:**
-1.  `APP_URL`: Masukkan IP server atau domain (contoh: `http://192.168.1.100`)
-2.  `DB_PASSWORD`: Password database (bebas, tapi ingat untuk nanti)
-3.  `DB_ROOT_PASSWORD`: Password root database
-
-### 3.3 Setup Folder Data
-
-Kita akan menggunakan **bind mounts** agar data tersimpan di folder project, bukan di dalam sistem Docker. Ini memudahkan backup dan pindah server.
+## 3. Tarik image dan jalankan aplikasi
 
 ```bash
-# Buat folder untuk data database & redis
-mkdir -p docker-data/mysql
-mkdir -p docker-data/redis
-
-# Pastikan folder storage memiliki permission yang benar (User ID 1000)
-sudo chown -R 1000:1000 storage bootstrap/cache
-sudo chmod -R 775 storage bootstrap/cache
+docker compose --env-file .env.production pull
+docker compose --env-file .env.production up -d --wait --wait-timeout 180
+docker compose --env-file .env.production ps
 ```
 
----
+Pengunduhan pertama dapat memakan beberapa menit. MySQL menginisialisasi database, lalu kontainer aplikasi menjalankan migrasi. Kedua layanan akan berstatus `healthy` saat siap.
 
-## 4. Menjalankan Aplikasi
-
-### 4.1 Build & Start
+Buat akun petugas pertama. Terminal meminta nama, alamat email, dan kata sandi minimal 12 karakter sebanyak dua kali. Karakter kata sandi disembunyikan saat diketik.
 
 ```bash
-# Build image dan jalankan container
-# Gunakan file override produksi untuk membatasi penggunaan RAM (cocok untuk 2GB RAM)
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+docker compose --env-file .env.production exec app php artisan library:create-staff
 ```
 
-### 4.2 Inisialisasi Pertama Kali
+Ulangi perintah tersebut untuk petugas berikutnya. Semua akun petugas memiliki akses aplikasi yang sama.
 
-Tunggu sekitar 1-2 menit sampai MySQL siap, lalu jalankan:
+## 4. Sambungkan HTTPS
+
+Arahkan reverse proxy yang berjalan langsung di host ke `http://127.0.0.1:8080`. Jika 8080 sudah dipakai, pilih port lain melalui `APP_PORT`, jalankan kembali `docker compose --env-file .env.production up -d --wait`, dan sesuaikan alamat upstream.
+
+### Caddy
+
+Tambahkan blok ini ke konfigurasi Caddy, ganti domainnya, lalu muat ulang layanan.
+
+```caddyfile
+perpustakaan.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
 
 ```bash
-# 1. Generate Application Key
-docker compose exec app php artisan key:generate --show
-# -> Salin key yang muncul, masukkan ke .env.docker.local di bagian APP_KEY, lalu restart:
-# docker compose restart app queue
-
-# 2. Jalankan Migrasi & Seeder (Data Awal)
-docker compose exec app php artisan migrate --force
-docker compose exec app php artisan db:seed --force
-
-# 3. Buat User Admin
-docker compose exec app php artisan tinker
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
 ```
 
-Di dalam Tinker (shell interaktif), ketik:
+Caddy mengurus sertifikat saat DNS dan port publik sudah siap. [Panduan HTTPS Caddy](https://caddyserver.com/docs/automatic-https)
 
-```php
-\App\Models\User::create([
-    'name' => 'Administrator',
-    'email' => 'admin@library.com',
-    'password' => bcrypt('password123'),
-    'email_verified_at' => now(),
-]);
-exit
+### Nginx
+
+Di dalam blok `server` HTTPS domain yang sudah memiliki sertifikat, tambahkan konfigurasi berikut. Jalankan `sudo nginx -t` lalu `sudo systemctl reload nginx`.
+
+```nginx
+client_max_body_size 64m;
+
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_read_timeout 300s;
+}
 ```
 
-### 4.3 Akses Aplikasi
+Gunakan satu reverse proxy untuk domain yang sama. Proxy meneruskan protokol dan alamat klien agar Laravel membuat URL HTTPS dan membatasi percobaan masuk berdasarkan alamat klien. Jika proxy juga berjalan sebagai kontainer, contoh upstream localhost di atas berlaku untuk proxy dengan akses ke jaringan host.
 
-Buka browser dan akses: `http://IP-SERVER-ANDA`
+Buka `https://domain-anda/login` dan masuk dengan akun petugas. Endpoint `/up` dapat dipakai untuk pemantauan HTTP.
 
----
+## 5. Perbarui aplikasi
 
-## 5. Pindah Server (Migrasi)
+Setiap build berhasil menerbitkan tag `sha-<SHA commit>`. Push ke `release/docker` juga memperbarui `:release`. Push ke `main` memperbarui `:latest`. Untuk deployment yang mudah dilacak, salin tag SHA dari ringkasan GitHub Actions dan isi `APP_IMAGE` di `.env.production` dengan tag tersebut.
 
-Karena kita menggunakan **bind mounts**, memindahkan aplikasi ke server lain sangat mudah.
+Cadangkan data terlebih dahulu. Jalankan perintah berikut dari folder aplikasi di server setelah memilih image.
 
-### Langkah-langkah:
-
-1.  **Di Server Lama:**
-    ```bash
-    # Matikan container
-    cd ~/library-app
-    docker compose down
-    ```
-
-2.  **Copy Folder Project:**
-    Salin **seluruh folder** `library-app` ke server baru. Folder ini berisi:
-    - Code aplikasi
-    - File `.env.docker` (konfigurasi)
-    - Folder `docker-data/` (isi database MySQL & Redis)
-    - Folder `storage/` (file upload)
-
-    Contoh menggunakan `scp`:
-    ```bash
-    scp -r ~/library-app user@server-baru:/home/user/
-    ```
-
-3.  **Di Server Baru:**
-    ```bash
-    cd ~/library-app
-
-    # Pastikan permission benar
-    sudo chown -R 1000:1000 storage bootstrap/cache docker-data
-
-    # Jalankan Docker
-    docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-    ```
-
-    Semua data (buku, peminjam, user) akan otomatis ada sama persis seperti di server lama.
-
----
-
-## 6. Maintenance & Backup
-
-### Update Aplikasi (Kode Baru)
-Jika ada perubahan kode (git pull):
 ```bash
-git pull origin main
-docker compose up -d --build  # Rebuild image
+docker compose --env-file .env.production pull
+docker compose --env-file .env.production up -d --wait --wait-timeout 180
+docker compose --env-file .env.production ps
 ```
 
-### Backup Manual
-Cukup zip satu folder project:
+Compose memakai volume yang sama untuk data dan unggahan. Simpan tag SHA versi sebelumnya. Jika pembaruan bermasalah, Anda dapat menukar kembali tag tersebut dan mengulang perintah pembaruan selama skema database kompatibel. Jika migrasi mengubah skema secara tidak kompatibel, pulihkan cadangan database yang sesuai dengan versi sebelumnya.
+
+## 6. Cadangkan database, unggahan, dan konfigurasi
+
+Jalankan dari folder aplikasi. Gunakan folder baru untuk tiap cadangan.
+
 ```bash
-tar -czvf backup-library-$(date +%F).tar.gz ~/library-app
+umask 077
+backup_dir="cadangan-$(date +%F-%H%M%S)"
+mkdir -m 700 "$backup_dir"
+
+docker compose --env-file .env.production exec -T mysql sh -c \
+  'MYSQL_PWD="$MYSQL_PASSWORD" mysqldump --single-transaction --no-tablespaces -u "$MYSQL_USER" "$MYSQL_DATABASE"' \
+  > "$backup_dir/database.sql"
+
+docker compose --env-file .env.production exec -T app \
+  tar -czf - -C /app/storage/app . > "$backup_dir/unggahan.tar.gz"
+
+cp .env.production "$backup_dir/env.production"
+ls -lh "$backup_dir"
 ```
 
-### Cek Log
+Periksa bahwa perintah berhasil dan file berisi data. Simpan salinan di lokasi lain yang aksesnya dibatasi. Perintah `docker compose down --volumes` menghapus volume data.
+
+### Uji pemulihan di proyek terpisah
+
+Ganti nama folder cadangan pada baris pertama. Gunakan versi image yang sesuai dengan cadangan. Pilih port lokal kosong untuk proyek pemulihan melalui `APP_PORT` di `.env.restore`, misalnya 18081.
+
 ```bash
-docker compose logs -f app    # Log aplikasi
-docker compose logs -f mysql  # Log database
-docker compose logs -f nginx  # Log web server
+backup_dir=cadangan-YYYY-MM-DD-HHMMSS
+cp -i "$backup_dir/env.production" .env.restore
+chmod 600 .env.restore
+nano .env.restore
 ```
 
----
+Jalankan langkah berikut dengan nama proyek `mudita-restore` agar Compose membuat volume terpisah.
 
-## 7. Troubleshooting
+```bash
+docker compose -p mudita-restore --env-file .env.restore up -d --wait mysql
 
-**Error: `Permission denied` pada log `storage/logs/...`**
-- Pastikan folder storage dimiliki oleh user ID 1000.
-- Fix: `sudo chown -R 1000:1000 storage`
+docker compose -p mudita-restore --env-file .env.restore exec -T mysql sh -c \
+  'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"' \
+  < "$backup_dir/database.sql"
 
-**Error: Database Connection Refused**
-- MySQL mungkin belum siap (tunggu 1 menit).
-- Cek log mysql: `docker compose logs mysql`
-- Pastikan password di `.env.docker` sama dengan saat pertama kali container dibuat.
+docker compose -p mudita-restore --env-file .env.restore run --rm --no-deps -T \
+  --entrypoint tar app -xzf - -C /app/storage/app < "$backup_dir/unggahan.tar.gz"
 
-**Halaman Blank / 500 Server Error**
-- Cek apakah `APP_KEY` sudah diisi di `.env.docker`.
-- Cek log laravel: `docker compose exec app cat storage/logs/laravel.log`
+docker compose -p mudita-restore --env-file .env.restore up -d --wait --wait-timeout 180
+```
+
+Uji kesehatan, login, data, dan unggahan lewat domain HTTPS yang diarahkan ke port pemulihan sebelum mengalihkan lalu lintas produksi.
+
+## 7. Periksa kendala
+
+| Gejala | Pemeriksaan |
+| --- | --- |
+| Proxy menampilkan 502 | Cocokkan port upstream dengan `APP_PORT`. Jalankan `curl -f http://127.0.0.1:8080/up` dari server. |
+| Aplikasi gagal start | Baca log `app` dan `mysql`. Periksa `APP_KEY`, kredensial MySQL, dan ruang disk. |
+| Halaman masuk berulang atau aset terbuka lewat HTTP | Pastikan `APP_URL` diawali `https://` dan proxy meneruskan `Host` serta `X-Forwarded-Proto`. |
+| `docker compose pull` gagal dengan `unauthorized` | Periksa nama dan tag image di GitHub Packages. Paket yang baru diterbitkan perlu diatur ke visibilitas publik untuk pull anonim. |
+
+```bash
+docker compose --env-file .env.production logs --tail=100 app mysql
+docker compose --env-file .env.production ps
+```
+
+Pengiriman email reset memerlukan SMTP. Jika dibutuhkan, tambahkan `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, serta `MAIL_SCHEME` sesuai penyedia di `.env.production`, lalu jalankan kembali Compose.
+
+## Build dan publikasi
+
+Workflow `Build dan publikasi image Docker` menjalankan build Linux AMD64, menguji instalasi bersih dengan MySQL, lalu menerbitkan image ke GHCR. Setelah workflow ada di default branch, build juga dapat dipilih lewat tab Actions dengan `Run workflow`. [GitHub Actions](https://github.com/bimadevs/library_app/actions)

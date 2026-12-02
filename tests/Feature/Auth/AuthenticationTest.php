@@ -15,6 +15,7 @@ class AuthenticationTest extends TestCase
         $response = $this->get('/login');
 
         $response->assertStatus(200);
+        $response->assertDontSee('href="'.route('password.request').'"', false);
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void
@@ -34,12 +35,13 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $response = $this->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
+        $response->assertSessionHasErrors(['email' => 'Alamat email atau kata sandi salah.']);
     }
 
     public function test_users_can_logout(): void
