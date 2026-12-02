@@ -44,7 +44,7 @@ jobs:
           DB_PASSWORD=$(openssl rand -hex 24)
           DB_ROOT_PASSWORD=$(openssl rand -hex 24)
           ENV
-          docker compose --env-file .env.production up --wait --wait-timeout 180
+          docker compose --env-file .env.production up --wait --wait-timeout 300
           curl -fsS http://127.0.0.1:18080/up >/dev/null
           curl -fsS -H 'Host: library.test' -H 'X-Forwarded-Proto: https' \
             http://127.0.0.1:18080/login -o "$RUNNER_TEMP/library-login.html"

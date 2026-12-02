@@ -17,14 +17,14 @@ class CreateStaff extends Command
         $data = [
             'name' => $this->ask('Nama petugas'),
             'email' => $this->ask('Alamat email'),
-            'password' => $this->secret('Kata sandi, minimal 12 karakter'),
+            'password' => $this->secret('Kata sandi, minimal 6 karakter'),
             'password_confirmation' => $this->secret('Ulangi kata sandi'),
         ];
 
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:12', 'confirmed'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
             'name.required' => 'Nama petugas wajib diisi.',
             'name.max' => 'Nama petugas maksimal 255 karakter.',
@@ -33,7 +33,7 @@ class CreateStaff extends Command
             'email.max' => 'Alamat email maksimal 255 karakter.',
             'email.unique' => 'Alamat email sudah digunakan.',
             'password.required' => 'Kata sandi wajib diisi.',
-            'password.min' => 'Kata sandi minimal 12 karakter.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi berbeda.',
         ]);
 
